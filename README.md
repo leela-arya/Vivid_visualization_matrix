@@ -39,6 +39,81 @@ An interactive directed graph visualizing the conditional routing and fallback l
 
 ---
 
+## Architecture
+
+The following diagram illustrates the high-level architecture and component interactions within the system:
+
+```mermaid
+flowchart TD
+
+subgraph group_runtime["Browser Runtime"]
+  node_vite["Vite delivery<br/>build server<br/>[vite.config.js]"]
+  node_html["HTML entry<br/>browser entry<br/>[index.html]"]
+  node_main["React mount<br/>React entry<br/>[main.jsx]"]
+  node_app["Dashboard shell<br/>React component<br/>[App.jsx]"]
+  node_app_styles["Shell styles<br/>CSS<br/>[App.css]"]
+  node_global_styles["Global styles<br/>CSS<br/>[index.css]"]
+end
+
+subgraph group_widgets["Observability Widgets"]
+  node_sankey["Agentic Sankey<br/>React widget<br/>[AgenticSankey.jsx]"]
+  node_rag["RAG state machine<br/>React widget"]
+  node_visualizations["Widget export surface<br/>component module<br/>[visualizations.js]"]
+  node_sankey_data(("Local pipeline graph<br/>derived UI data<br/>[AgenticSankey.jsx]"))
+  node_rag_state(("Semantic routing state<br/>derived UI state"))
+end
+
+subgraph group_rendering["Rendering Engines"]
+  node_d3["D3 and D3-Sankey<br/>flow renderer<br/>[package.json]"]
+  node_mermaid["Mermaid<br/>graph renderer<br/>[package.json]"]
+  node_widget_styles["Visualization styles<br/>CSS<br/>[visualizations.css]"]
+end
+
+node_vite -->|serves| node_html
+node_html -->|loads| node_main
+node_main -->|mounts| node_app
+node_app -->|composes| node_sankey
+node_app -->|composes| node_rag
+node_app -.->|uses| node_app_styles
+node_main -.->|uses| node_global_styles
+node_sankey -->|derives| node_sankey_data
+node_sankey_data -->|node and link model| node_d3
+node_rag -->|derives| node_rag_state
+node_rag_state -->|active paths| node_mermaid
+node_sankey -.->|exports through| node_visualizations
+node_rag -.->|exports through| node_visualizations
+node_sankey -.->|uses| node_widget_styles
+node_rag -.->|uses| node_widget_styles
+
+click node_vite "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/vite.config.js"
+click node_html "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/index.html"
+click node_main "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/src/main.jsx"
+click node_app "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/src/App.jsx"
+click node_app_styles "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/src/App.css"
+click node_global_styles "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/src/index.css"
+click node_sankey "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/src/components/AgenticSankey.jsx"
+click node_rag "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/src/components/RAGStateMachine.jsx"
+click node_visualizations "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/src/components/visualizations.js"
+click node_sankey_data "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/src/components/AgenticSankey.jsx"
+click node_rag_state "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/src/components/RAGStateMachine.jsx"
+click node_d3 "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/package.json"
+click node_mermaid "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/package.json"
+click node_widget_styles "https://github.com/tom-halland/vivid_visualization_matrix/blob/main/src/styles/visualizations.css"
+
+classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
+classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
+classDef toneAmber fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
+classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
+classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
+classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
+classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
+class node_vite,node_html,node_main,node_app,node_app_styles,node_global_styles toneBlue
+class node_sankey,node_rag,node_visualizations,node_sankey_data,node_rag_state toneAmber
+class node_d3,node_mermaid,node_widget_styles toneMint
+```
+
+---
+
 ## Tech Stack
 These visualizations are framework-agnostic but designed to be mounted within modern component-based architectures.
 * **Rendering Engines:** `D3.js`, `D3-Sankey`, `Mermaid.js`
